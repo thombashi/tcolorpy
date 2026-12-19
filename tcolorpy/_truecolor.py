@@ -3,6 +3,7 @@ from collections import namedtuple
 from collections.abc import Sequence
 from colorsys import rgb_to_hsv
 from enum import Enum
+from operator import index
 from typing import Any, Optional, Union
 
 from ._const import CSI, RESET, AnsiBGColor, AnsiFGColor, AnsiStyle
@@ -58,16 +59,15 @@ class Color:
 
             return
 
-        try:
-            # from a RGBTuple instance
-            self.red, self.green, self.blue = color  # type: ignore
-            self.__validate_rgb_value(self.red)
-            self.__validate_rgb_value(self.green)
-            self.__validate_rgb_value(self.blue)
-        except TypeError:
-            # from a Color instance
-            self.__name = color.name  # type: ignore
-            self.red, self.green, self.blue = color.red, color.green, color.blue  # type: ignore
+        if isinstance(color, Color):
+            self.__name = color.name
+            self.red, self.green, self.blue = color.red, color.green, color.blue
+            return
+
+        self.red, self.green, self.blue = map(index, color)
+        self.__validate_rgb_value(self.red)
+        self.__validate_rgb_value(self.green)
+        self.__validate_rgb_value(self.blue)
 
     def __eq__(self, other: Any) -> bool:
         if not isinstance(other, Color):
