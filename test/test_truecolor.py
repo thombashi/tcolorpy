@@ -3,6 +3,14 @@ import pytest
 from tcolorpy import AnsiBGColor, AnsiFGColor, Color, tcolor
 
 
+@pytest.mark.parametrize("rgb", [(0.5, 2, 3), (1, "2", 3), (1, 2, None)])
+def test_non_integer_channels(rgb):
+    with pytest.raises(TypeError):
+        tcolor("test", color=rgb)
+    with pytest.raises(TypeError):
+        tcolor("test", bg_color=rgb)
+
+
 class Test_truecolor_color:
     @pytest.mark.parametrize(
         ["string", "color", "expected"],
